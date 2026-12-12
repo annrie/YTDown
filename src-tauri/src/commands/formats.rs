@@ -110,7 +110,13 @@ fn video_info_from_probe(
         .title
         .clone()
         .filter(|t| !t.trim().is_empty())
-        .unwrap_or_else(|| if host.is_empty() { "動画".to_string() } else { host.clone() });
+        .unwrap_or_else(|| {
+            if host.is_empty() {
+                "動画".to_string()
+            } else {
+                host.clone()
+            }
+        });
 
     crate::ytdlp::parser::VideoInfo {
         title,
@@ -155,7 +161,14 @@ fn is_weak_title(title: &str, original_url: &str) -> bool {
         return true;
     }
     // m3u8のファイル名由来（master / video / index / playlist 等）は無意味とみなす
-    const GENERIC: &[&str] = &["master", "video", "index", "playlist", "manifest", "chunklist"];
+    const GENERIC: &[&str] = &[
+        "master",
+        "video",
+        "index",
+        "playlist",
+        "manifest",
+        "chunklist",
+    ];
     if GENERIC.contains(&trimmed.to_ascii_lowercase().as_str()) {
         return true;
     }

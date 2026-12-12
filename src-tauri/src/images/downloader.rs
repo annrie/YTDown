@@ -133,13 +133,19 @@ fn ensure_unique_path(path: PathBuf) -> PathBuf {
     if !path.exists() {
         return path;
     }
-    let stem = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let stem = path
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_string();
     let ext = path
         .extension()
         .unwrap_or_default()
         .to_string_lossy()
         .to_string();
-    let Some(parent) = path.parent() else { return path };
+    let Some(parent) = path.parent() else {
+        return path;
+    };
     for i in 1..1000 {
         let new_path = parent.join(format!("{stem}_{i}.{ext}"));
         if !new_path.exists() {

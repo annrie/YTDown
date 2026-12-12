@@ -285,7 +285,9 @@ fn get_url_via_ax(pid: i32) -> Result<String, String> {
     if let Some(mut cursor) = copy_attr(&app, &focused_key) {
         for _ in 0..60 {
             if role_of(&cursor, &keys.0).as_deref() == Some("AXWebArea") {
-                if let Some(url) = copy_attr(&cursor, &keys.2).as_ref().and_then(cf_to_url_string)
+                if let Some(url) = copy_attr(&cursor, &keys.2)
+                    .as_ref()
+                    .and_then(cf_to_url_string)
                 {
                     if is_http_url(&url) {
                         return Ok(url);

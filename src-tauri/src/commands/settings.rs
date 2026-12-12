@@ -90,8 +90,8 @@ pub async fn export_settings_to_file(
         schedules,
     };
 
-    let json = serde_json::to_string_pretty(&data)
-        .map_err(|e| format!("Serialization error: {}", e))?;
+    let json =
+        serde_json::to_string_pretty(&data).map_err(|e| format!("Serialization error: {}", e))?;
 
     std::fs::write(&path, json).map_err(|e| format!("Failed to write file: {}", e))?;
     Ok(())
@@ -102,8 +102,7 @@ pub async fn import_settings_from_file(
     path: String,
     state: State<'_, AppState>,
 ) -> Result<ImportResult, String> {
-    let json =
-        std::fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {}", e))?;
+    let json = std::fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {}", e))?;
 
     let data: ExportData =
         serde_json::from_str(&json).map_err(|e| format!("Invalid backup file: {}", e))?;
@@ -144,16 +143,30 @@ pub async fn import_settings_from_file(
     db.execute("DELETE FROM auto_classify_rules", [])
         .map_err(|e| format!("Failed to clear rules: {}", e))?;
     for r in &data.rules {
-        queries::create_rule(&db, &r.rule_type, &r.pattern, &r.target_dir, r.priority, r.enabled)
-            .map_err(|e| format!("Failed to insert rule: {}", e))?;
+        queries::create_rule(
+            &db,
+            &r.rule_type,
+            &r.pattern,
+            &r.target_dir,
+            r.priority,
+            r.enabled,
+        )
+        .map_err(|e| format!("Failed to insert rule: {}", e))?;
     }
 
     // Replace schedules
     db.execute("DELETE FROM schedules", [])
         .map_err(|e| format!("Failed to clear schedules: {}", e))?;
     for s in &data.schedules {
-        queries::insert_schedule(&db, &s.name, &s.url, &s.cron_expr, &s.options_json, s.is_channel)
-            .map_err(|e| format!("Failed to insert schedule: {}", e))?;
+        queries::insert_schedule(
+            &db,
+            &s.name,
+            &s.url,
+            &s.cron_expr,
+            &s.options_json,
+            s.is_channel,
+        )
+        .map_err(|e| format!("Failed to insert schedule: {}", e))?;
     }
 
     Ok(ImportResult {

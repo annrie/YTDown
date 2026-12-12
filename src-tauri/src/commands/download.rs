@@ -1228,9 +1228,7 @@ pub async fn run_download_internal(
     // Cloudflareアンチボット失敗時は generic:impersonate 付きで一度だけ再試行する
     let mut attempt_args = args;
     crate::ytdlp::js_runtime::prepend_js_runtime_args(&ytdlp_path, &mut attempt_args).await;
-    let mut impersonate_retried = attempt_args
-        .iter()
-        .any(|arg| arg == "generic:impersonate");
+    let mut impersonate_retried = attempt_args.iter().any(|arg| arg == "generic:impersonate");
     loop {
         let child = tokio::process::Command::new(&ytdlp_path)
             .args(&attempt_args)

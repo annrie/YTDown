@@ -245,12 +245,20 @@ fn get_version_with_timeout(path: &PathBuf, timeout: Duration) -> Result<String,
         return Err(if detail.is_empty() {
             format!("yt-dlp at {} failed ({})", path.display(), status)
         } else {
-            format!("yt-dlp at {} failed ({}): {}", path.display(), status, detail)
+            format!(
+                "yt-dlp at {} failed ({}): {}",
+                path.display(),
+                status,
+                detail
+            )
         });
     }
     let version = stdout.trim().to_string();
     if version.is_empty() {
-        return Err(format!("yt-dlp at {} returned an empty version", path.display()));
+        return Err(format!(
+            "yt-dlp at {} returned an empty version",
+            path.display()
+        ));
     }
     Ok(version)
 }
@@ -270,11 +278,7 @@ fn spawn_pipe_reader<R: Read + Send + 'static>(pipe: Option<R>) -> Receiver<Stri
 /// Collect a pipe reader's output once the direct child has exited. If a descendant the
 /// wrapper left behind still holds the pipe open, kill the whole group and drain what
 /// was written before that.
-fn collect_pipe(
-    rx: &Receiver<String>,
-    child: &mut Child,
-    path: &Path,
-) -> Result<String, String> {
+fn collect_pipe(rx: &Receiver<String>, child: &mut Child, path: &Path) -> Result<String, String> {
     if let Ok(output) = rx.recv_timeout(PIPE_GRACE_AFTER_EXIT) {
         return Ok(output);
     }
@@ -385,7 +389,10 @@ mod tests {
     fn manual_path_expands_home_prefix() {
         let home = dirs::home_dir().expect("home dir");
         let expected = home.join(".local/bin/yt-dlp").to_string_lossy().to_string();
-        assert_eq!(manual_path_from_setting(Some("~/.local/bin/yt-dlp")), Some(expected));
+        assert_eq!(
+            manual_path_from_setting(Some("~/.local/bin/yt-dlp")),
+            Some(expected)
+        );
     }
 
     /// Executable shell script in its own temp dir, removed on drop so test runs leave nothing
@@ -428,7 +435,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn get_version_errors_on_nonzero_exit_and_includes_stderr() {
-        let script = write_script("fail.sh", "#!/bin/sh\necho 'command not found' >&2\nexit 127\n");
+        let script = write_script(
+            "fail.sh",
+            "#!/bin/sh\necho 'command not found' >&2\nexit 127\n",
+        );
         let err = get_version(&script.0).unwrap_err();
         assert!(err.contains("failed ("), "unexpected error: {err}");
         assert!(err.contains("command not found"), "stderr missing: {err}");
@@ -442,8 +452,14 @@ mod tests {
             "#!/bin/sh\necho 'Traceback (most recent call last):' >&2\necho '  File x' >&2\necho \"ModuleNotFoundError: No module named 'yt_dlp'\" >&2\nexit 1\n",
         );
         let err = get_version(&script.0).unwrap_err();
-        assert!(err.contains("ModuleNotFoundError"), "last line missing: {err}");
-        assert!(!err.contains("Traceback"), "earlier lines should be dropped: {err}");
+        assert!(
+            err.contains("ModuleNotFoundError"),
+            "last line missing: {err}"
+        );
+        assert!(
+            !err.contains("Traceback"),
+            "earlier lines should be dropped: {err}"
+        );
     }
 
     #[cfg(unix)]
@@ -452,7 +468,10 @@ mod tests {
         let script = write_script("silent-fail.sh", "#!/bin/sh\nexit 3\n");
         let err = get_version(&script.0).unwrap_err();
         assert!(err.contains("failed ("), "unexpected error: {err}");
-        assert!(err.ends_with(')'), "should not end with a dangling separator: {err}");
+        assert!(
+            err.ends_with(')'),
+            "should not end with a dangling separator: {err}"
+        );
     }
 
     #[cfg(unix)]
@@ -462,7 +481,10 @@ mod tests {
         let started = Instant::now();
         let err = get_version_with_timeout(&script.0, Duration::from_millis(300)).unwrap_err();
         assert!(err.contains("did not answer"), "unexpected error: {err}");
-        assert!(started.elapsed() < Duration::from_secs(5), "timeout was not enforced");
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "timeout was not enforced"
+        );
     }
 
     #[cfg(unix)]
@@ -475,7 +497,10 @@ mod tests {
         let started = Instant::now();
         let version = get_version_with_timeout(&script.0, VERSION_PROBE_TIMEOUT).unwrap();
         assert_eq!(version, "2026.01.01");
-        assert!(started.elapsed() < Duration::from_secs(20), "pipe wait was not bounded");
+        assert!(
+            started.elapsed() < Duration::from_secs(20),
+            "pipe wait was not bounded"
+        );
     }
 
     #[cfg(unix)]
@@ -499,6 +524,9 @@ mod tests {
     #[test]
     fn detect_binary_errors_when_manual_path_missing() {
         let err = detect_binary(Some("/nonexistent/ytdown/yt-dlp")).unwrap_err();
-        assert!(err.contains("Manual yt-dlp path not found"), "unexpected error: {err}");
+        assert!(
+            err.contains("Manual yt-dlp path not found"),
+            "unexpected error: {err}"
+        );
     }
 }

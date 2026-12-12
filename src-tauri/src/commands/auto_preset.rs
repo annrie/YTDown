@@ -1,4 +1,7 @@
-use crate::db::{models::{AutoPresetRule, Preset}, queries};
+use crate::db::{
+    models::{AutoPresetRule, Preset},
+    queries,
+};
 use crate::state::AppState;
 use tauri::State;
 
@@ -18,8 +21,7 @@ pub async fn create_auto_preset_rule(
     state: State<'_, AppState>,
 ) -> Result<i64, String> {
     let conn = state.db.lock().await;
-    queries::insert_auto_preset_rule(&conn, &domain, preset_id, enabled)
-        .map_err(|e| e.to_string())
+    queries::insert_auto_preset_rule(&conn, &domain, preset_id, enabled).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -36,10 +38,7 @@ pub async fn update_auto_preset_rule(
 }
 
 #[tauri::command]
-pub async fn delete_auto_preset_rule(
-    id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
+pub async fn delete_auto_preset_rule(id: i64, state: State<'_, AppState>) -> Result<(), String> {
     let conn = state.db.lock().await;
     queries::delete_auto_preset_rule(&conn, id).map_err(|e| e.to_string())
 }
@@ -68,5 +67,9 @@ fn extract_domain(url: &str) -> Option<String> {
     // Strip port and www. prefix
     let host = host.split(':').next().unwrap_or(host);
     let host = host.strip_prefix("www.").unwrap_or(host);
-    if host.is_empty() { None } else { Some(host.to_lowercase()) }
+    if host.is_empty() {
+        None
+    } else {
+        Some(host.to_lowercase())
+    }
 }

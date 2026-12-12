@@ -12,10 +12,7 @@ pub async fn list_history(
 }
 
 #[tauri::command]
-pub async fn delete_history_entry(
-    id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
+pub async fn delete_history_entry(id: i64, state: State<'_, AppState>) -> Result<(), String> {
     let conn = state.db.lock().await;
     queries::delete_history_entry(&conn, id).map_err(|e| e.to_string())
 }

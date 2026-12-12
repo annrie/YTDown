@@ -40,8 +40,16 @@ pub async fn update_rule(
 ) -> Result<(), String> {
     {
         let db = state.db.lock().await;
-        queries::update_rule(&db, id, &rule_type, &pattern, &target_dir, priority, enabled)
-            .map_err(|e| e.to_string())?
+        queries::update_rule(
+            &db,
+            id,
+            &rule_type,
+            &pattern,
+            &target_dir,
+            priority,
+            enabled,
+        )
+        .map_err(|e| e.to_string())?
     };
     Ok(())
 }

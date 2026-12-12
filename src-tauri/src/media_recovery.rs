@@ -159,14 +159,7 @@ fn find_ts_start(segment: &[u8]) -> Option<usize> {
 /// TSをmp4へストリームコピーremux（映像+音声のみ採用、重複ストリームは捨てる）
 fn remux_ts_to_mp4(ts_path: &Path, out_path: &Path) -> Result<(), String> {
     let output = Command::new("ffmpeg")
-        .args([
-            "-y",
-            "-loglevel",
-            "error",
-            "-fflags",
-            "+genpts",
-            "-i",
-        ])
+        .args(["-y", "-loglevel", "error", "-fflags", "+genpts", "-i"])
         .arg(ts_path)
         .args([
             "-map",

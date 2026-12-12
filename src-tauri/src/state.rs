@@ -47,7 +47,9 @@ impl AppState {
     pub async fn resolve_ytdlp_binary(&self) -> Result<YtdlpBinary, String> {
         let raw = {
             let db = self.db.lock().await;
-            queries::get_setting(&db, Self::YTDLP_PATH_SETTING_KEY).ok().flatten()
+            queries::get_setting(&db, Self::YTDLP_PATH_SETTING_KEY)
+                .ok()
+                .flatten()
         }; // db lock dropped here
         let manual = binary::manual_path_from_setting(raw.as_deref());
         tokio::task::spawn_blocking(move || binary::detect_binary(manual.as_deref()))
@@ -69,7 +71,8 @@ mod tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("ytdown-state-test-{}-{}", std::process::id(), name));
+        let dir =
+            std::env::temp_dir().join(format!("ytdown-state-test-{}-{}", std::process::id(), name));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -107,7 +110,10 @@ mod tests {
         set_ytdlp_path(&state, "/nonexistent/ytdown/yt-dlp").await;
 
         let err = state.resolve_ytdlp_binary().await.unwrap_err();
-        assert!(err.contains("Manual yt-dlp path not found"), "unexpected error: {err}");
+        assert!(
+            err.contains("Manual yt-dlp path not found"),
+            "unexpected error: {err}"
+        );
 
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);

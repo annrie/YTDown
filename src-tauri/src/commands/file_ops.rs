@@ -5,7 +5,10 @@ use tauri::State;
 
 fn normalize_url_candidate(value: &str) -> Option<String> {
     let trimmed = value.trim().trim_matches(|c: char| {
-        matches!(c, '"' | '\'' | '<' | '>' | '(' | ')' | '[' | ']' | '{' | '}' | ',' | ';')
+        matches!(
+            c,
+            '"' | '\'' | '<' | '>' | '(' | ')' | '[' | ']' | '{' | '}' | ',' | ';'
+        )
     });
     let trimmed = trimmed.trim_end_matches(['.', ',', ';', ':', ')', ']', '}']);
     let parsed = url::Url::parse(trimmed).ok()?;
@@ -54,7 +57,8 @@ fn extract_urls_from_path(path: &str) -> Vec<String> {
 
     #[cfg(target_os = "macos")]
     {
-        if let Some(text) = read_text_via_command("textutil", &["-convert", "txt", "-stdout", path]) {
+        if let Some(text) = read_text_via_command("textutil", &["-convert", "txt", "-stdout", path])
+        {
             candidates.push(text);
         }
         if let Some(text) =
@@ -95,11 +99,9 @@ pub async fn read_text_file(path: String) -> Result<String, String> {
 #[tauri::command]
 pub async fn write_text_file(path: String, contents: String) -> Result<(), String> {
     if let Some(parent) = std::path::Path::new(&path).parent() {
-        fs::create_dir_all(parent)
-            .map_err(|e| format!("Failed to create directory: {}", e))?;
+        fs::create_dir_all(parent).map_err(|e| format!("Failed to create directory: {}", e))?;
     }
-    fs::write(&path, contents.as_bytes())
-        .map_err(|e| format!("Failed to write file: {}", e))?;
+    fs::write(&path, contents.as_bytes()).map_err(|e| format!("Failed to write file: {}", e))?;
     Ok(())
 }
 

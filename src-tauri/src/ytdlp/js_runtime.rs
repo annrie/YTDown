@@ -249,9 +249,12 @@ fn versioned_binaries(root: &Path, name: &str) -> Vec<PathBuf> {
         .filter_map(|entry| {
             let dir = entry.path();
             let key = parse_dir_version(&entry.file_name().to_string_lossy())?;
-            let bin = [dir.join("bin").join(name), dir.join("installation/bin").join(name)]
-                .into_iter()
-                .find(|candidate| is_executable_file(candidate))?;
+            let bin = [
+                dir.join("bin").join(name),
+                dir.join("installation/bin").join(name),
+            ]
+            .into_iter()
+            .find(|candidate| is_executable_file(candidate))?;
             Some((key, bin))
         })
         .collect();
@@ -308,7 +311,10 @@ mod tests {
 
     #[test]
     fn user_specified_js_runtimes_is_respected() {
-        assert!(has_js_runtime_option(&strings(&["--js-runtimes", "node:/x/node"])));
+        assert!(has_js_runtime_option(&strings(&[
+            "--js-runtimes",
+            "node:/x/node"
+        ])));
         assert!(has_js_runtime_option(&strings(&["--js-runtimes=node"])));
         assert!(has_js_runtime_option(&strings(&["--no-js-runtimes"])));
         assert!(!has_js_runtime_option(&strings(&["--no-playlist"])));
@@ -321,7 +327,10 @@ mod tests {
             parse_runtime_version("deno 2.3.0 (stable, release, aarch64-apple-darwin)\nv8 13.4\n"),
             Some((2, 3, 0))
         );
-        assert_eq!(parse_runtime_version("deno 2.4.0-rc.1 (canary)"), Some((2, 4, 0)));
+        assert_eq!(
+            parse_runtime_version("deno 2.4.0-rc.1 (canary)"),
+            Some((2, 4, 0))
+        );
         assert_eq!(parse_runtime_version("garbage"), None);
         assert_eq!(parse_runtime_version(""), None);
     }
@@ -438,11 +447,19 @@ mod tests {
         let dir = temp_dir("help");
         let new = dir.join("yt-dlp-new");
         let old = dir.join("yt-dlp-old");
-        make_exec(&new, "#!/bin/sh\necho '    --js-runtimes RUNTIME[:PATH]  Additional JavaScript runtime'\n");
-        make_exec(&old, "#!/bin/sh\necho '    --no-playlist  Download only the video'\n");
+        make_exec(
+            &new,
+            "#!/bin/sh\necho '    --js-runtimes RUNTIME[:PATH]  Additional JavaScript runtime'\n",
+        );
+        make_exec(
+            &old,
+            "#!/bin/sh\necho '    --no-playlist  Download only the video'\n",
+        );
         assert!(ytdlp_supports_js_runtimes(&new.to_string_lossy()));
         assert!(!ytdlp_supports_js_runtimes(&old.to_string_lossy()));
-        assert!(!ytdlp_supports_js_runtimes(&dir.join("missing").to_string_lossy()));
+        assert!(!ytdlp_supports_js_runtimes(
+            &dir.join("missing").to_string_lossy()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
