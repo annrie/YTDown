@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v0.6.12
+
+[compare changes](https://github.com/annrie/YTDown/compare/v0.6.11...v0.6.12)
+
+### 🐛 バグ修正
+
+- Hint pip users to upgrade yt-dlp with [default] extras ([e27d51e](https://github.com/annrie/YTDown/commit/e27d51e))
+- **deps:** Override glob/minimatch and bump ws for security advisories ([5e87c42](https://github.com/annrie/YTDown/commit/5e87c42))
+
+### 🎨 コードスタイル
+
+- Apply cargo fmt to the Rust sources ([b28b9ee](https://github.com/annrie/YTDown/commit/b28b9ee))
+
+### ❤️ Contributors
+
+- Annrie ([@annrie](https://github.com/annrie))
+
 ## v0.6.11
 
 [compare changes](https://github.com/annrie/YTDown/compare/v0.6.10...v0.6.11)
