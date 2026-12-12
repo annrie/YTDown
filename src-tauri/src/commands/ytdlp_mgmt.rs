@@ -58,10 +58,13 @@ pub async fn install_ytdlp(state: State<'_, AppState>) -> Result<YtdlpInfo, Stri
         .map_err(|e| format!("Task failed: {}", e))??;
 
     // Re-detect to get full info (a configured manual path still wins, so report the truth)
-    let bin = state
-        .resolve_ytdlp_binary()
-        .await
-        .map_err(|e| format!("Installed to {} but detection failed: {}", path.display(), e))?;
+    let bin = state.resolve_ytdlp_binary().await.map_err(|e| {
+        format!(
+            "Installed to {} but detection failed: {}",
+            path.display(),
+            e
+        )
+    })?;
 
     Ok(YtdlpInfo {
         path: bin.path.to_string_lossy().to_string(),
@@ -85,17 +88,17 @@ pub async fn update_ytdlp(state: State<'_, AppState>) -> Result<String, String> 
         binary::ManagedBy::PackageManager => {
             Err("パッケージマネージャ管理のyt-dlpです。手動で更新してください。".to_string())
         }
-        binary::ManagedBy::Bundled => {
-            tokio::task::spawn_blocking(|| {
-                binary::download_ytdlp_binary()?;
-                let new_bin = binary::detect_binary(None)?;
-                Ok(new_bin.version)
-            })
-            .await
-            .map_err(|e| format!("Task failed: {}", e))?
-        }
+        binary::ManagedBy::Bundled => tokio::task::spawn_blocking(|| {
+            binary::download_ytdlp_binary()?;
+            let new_bin = binary::detect_binary(None)?;
+            Ok(new_bin.version)
+        })
+        .await
+        .map_err(|e| format!("Task failed: {}", e))?,
         binary::ManagedBy::Manual => {
-            Err("手動インストールのyt-dlpです。手動で更新してください。".to_string())
+            // pip installs often live here (pyenv etc.). Upgrading only the core package
+            // leaves yt-dlp-ejs behind, which breaks YouTube JS challenge solving.
+            Err("手動インストールのyt-dlpです。手動で更新してください。pip で入れた場合は、ターミナルで `pip install -U \"yt-dlp[default]\"` を実行してください（`[default]` を付けないと、YouTube の解析に使う yt-dlp-ejs が古いまま残ります）。".to_string())
         }
     }
 }
