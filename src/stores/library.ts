@@ -88,6 +88,19 @@ export const useLibraryStore = defineStore('library', () => {
     await loadItems()
   }
 
+  // 選んだ項目をライブラリの一覧から外す。ファイルには触れない
+  async function removeSelectedFromList() {
+    const ids = [...selectedIds.value]
+    if (ids.length === 0) return
+    try {
+      await invoke<number>('remove_from_library', { ids })
+    } catch (e) {
+      console.error('Failed to remove items from library:', e)
+    }
+    clearSelection()
+    await loadItems()
+  }
+
   async function loadItems() {
     try {
       items.value = await invoke<Download[]>('list_library', { statusFilter: null })
@@ -115,6 +128,7 @@ export const useLibraryStore = defineStore('library', () => {
     toggleSelectAll,
     clearSelection,
     deleteSelected,
+    removeSelectedFromList,
     loadItems,
   }
 })

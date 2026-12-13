@@ -213,7 +213,12 @@
   "selection_bar": {
     "selected": "{count} seleccionado(s)",
     "delete": "Eliminar",
-    "cancel": "Deseleccionar"
+    "cancel": "Deseleccionar",
+    "remove_from_list": "Quitar de la lista",
+    "move_to_trash": "Mover a la papelera",
+    "delete_permanently": "Eliminar definitivamente",
+    "delete_permanently_confirm": "¿Eliminar permanentemente {count} archivo(s)? No irán a la Papelera y no se podrán recuperar.",
+    "confirm_hint": "«Quitar de la lista» conserva los archivos. Las otras dos opciones también eliminan los archivos."
   },
   "settings": {
     "title": "Ajustes",

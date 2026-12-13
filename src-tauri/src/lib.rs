@@ -91,6 +91,7 @@ pub fn run() {
             commands::cookies::open_system_settings,
             // Library
             commands::library::list_library,
+            commands::library::remove_from_library,
             commands::library::search_library,
             commands::library::toggle_favorite,
             commands::library::get_download,

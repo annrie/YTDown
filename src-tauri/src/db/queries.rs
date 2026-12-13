@@ -80,6 +80,72 @@ pub fn has_download_for_file_path(conn: &Connection, file_path: &str) -> SqlResu
     Ok(existing.is_some())
 }
 
+pub fn is_library_path_ignored(conn: &Connection, file_path: &str) -> SqlResult<bool> {
+    for variant in library_path_variants(file_path) {
+        let existing = conn
+            .query_row(
+                "SELECT 1 FROM library_ignored_paths WHERE file_path = ?1 LIMIT 1",
+                params![variant],
+                |row| row.get::<_, i64>(0),
+            )
+            .optional()?;
+        if existing.is_some() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// パスの書き方の揺れ（`//`、シンボリックリンクなど）を吸収するため、
+/// 記録どおりのパスと、実在すれば正規化したパスの両方を返す。
+pub fn library_path_variants(path: &str) -> Vec<String> {
+    let mut variants = vec![path.to_string()];
+    if let Ok(canonical) = std::fs::canonicalize(path) {
+        let canonical = canonical.to_string_lossy().to_string();
+        if canonical != path {
+            variants.push(canonical);
+        }
+    }
+    variants
+}
+
+/// まだ動いている（または再開しうる）ダウンロードの状態。
+/// 記録を消すと、完了したときの更新先が無くなり、持ち主のいないファイルが残る。
+const ACTIVE_DOWNLOAD_STATUSES: [&str; 4] = ["queued", "pending", "downloading", "paused"];
+
+/// ライブラリの記録だけを消す（ファイルには触れない）。
+/// ファイルのパスは library_ignored_paths に残し、取り込み処理が登録し直さないようにする。
+/// 動いているダウンロードの記録は消さない。戻り値は消した記録の件数。
+pub fn remove_downloads_from_library(conn: &Connection, ids: &[i64]) -> SqlResult<usize> {
+    let tx = conn.unchecked_transaction()?;
+    let mut removed = 0;
+    {
+        let mut select_row = tx.prepare("SELECT file_path, status FROM downloads WHERE id = ?1")?;
+        let mut ignore_path =
+            tx.prepare("INSERT OR IGNORE INTO library_ignored_paths (file_path) VALUES (?1)")?;
+        let mut delete_row = tx.prepare("DELETE FROM downloads WHERE id = ?1")?;
+        for id in ids {
+            let row: Option<(Option<String>, String)> = select_row
+                .query_row(params![id], |row| Ok((row.get(0)?, row.get(1)?)))
+                .optional()?;
+            let Some((file_path, status)) = row else {
+                continue; // もう無い記録は飛ばす
+            };
+            if ACTIVE_DOWNLOAD_STATUSES.contains(&status.as_str()) {
+                continue;
+            }
+            if let Some(path) = file_path.filter(|p| !p.is_empty()) {
+                for variant in library_path_variants(&path) {
+                    ignore_path.execute(params![variant])?;
+                }
+            }
+            removed += delete_row.execute(params![id])?;
+        }
+    }
+    tx.commit()?;
+    Ok(removed)
+}
+
 pub fn get_download(conn: &Connection, id: i64) -> SqlResult<Download> {
     conn.query_row(
         "SELECT id, url, title, channel, channel_id, channel_url, site, thumbnail_url,

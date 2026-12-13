@@ -213,7 +213,12 @@
   "selection_bar": {
     "selected": "{count} selected",
     "delete": "Delete",
-    "cancel": "Deselect"
+    "cancel": "Deselect",
+    "remove_from_list": "Remove from list",
+    "move_to_trash": "Move to Trash",
+    "delete_permanently": "Delete permanently",
+    "delete_permanently_confirm": "Permanently delete {count} file(s)? They will not go to the Trash and cannot be restored.",
+    "confirm_hint": "\"Remove from list\" keeps the files. The other two delete the files too."
   },
   "settings": {
     "title": "Settings",

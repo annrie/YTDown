@@ -213,7 +213,12 @@
   "selection_bar": {
     "selected": "已選取 {count} 項",
     "delete": "刪除",
-    "cancel": "取消選取"
+    "cancel": "取消選取",
+    "remove_from_list": "從清單移除",
+    "move_to_trash": "移到垃圾桶",
+    "delete_permanently": "永久刪除",
+    "delete_permanently_confirm": "將永久刪除 {count} 個檔案。檔案不會移到垃圾桶，且無法復原。",
+    "confirm_hint": "「從清單移除」會保留檔案。另外兩個選項也會刪除檔案。"
   },
   "settings": {
     "title": "設定",

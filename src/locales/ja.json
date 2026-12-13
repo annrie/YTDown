@@ -213,7 +213,12 @@
   "selection_bar": {
     "selected": "{count} 件選択中",
     "delete": "削除",
-    "cancel": "選択解除"
+    "cancel": "選択解除",
+    "remove_from_list": "リストから外す",
+    "move_to_trash": "ゴミ箱に入れる",
+    "delete_permanently": "完全に削除",
+    "delete_permanently_confirm": "{count} 件のファイルを完全に削除します。ゴミ箱には入らず、元に戻せません。",
+    "confirm_hint": "「リストから外す」はファイルを残します。ほかの 2 つはファイルも消します"
   },
   "settings": {
     "title": "設定",

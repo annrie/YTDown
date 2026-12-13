@@ -213,7 +213,12 @@
   "selection_bar": {
     "selected": "{count} ausgewählt",
     "delete": "Löschen",
-    "cancel": "Auswahl aufheben"
+    "cancel": "Auswahl aufheben",
+    "remove_from_list": "Aus Liste entfernen",
+    "move_to_trash": "In den Papierkorb",
+    "delete_permanently": "Endgültig löschen",
+    "delete_permanently_confirm": "{count} Datei(en) endgültig löschen? Sie werden nicht in den Papierkorb verschoben und können nicht wiederhergestellt werden.",
+    "confirm_hint": "„Aus Liste entfernen“ behält die Dateien. Die anderen beiden löschen auch die Dateien."
   },
   "settings": {
     "title": "Einstellungen",
