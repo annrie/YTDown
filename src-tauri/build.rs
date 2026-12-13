@@ -15,6 +15,7 @@ fn main() {
             "import_cookies_from_browser",
             "set_cookie_file",
             "list_library",
+            "remove_from_library",
             "search_library",
             "toggle_favorite",
             "get_download",

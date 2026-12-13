@@ -32,6 +32,7 @@
     "allow-list-library",
     "allow-move-file",
     "allow-pause-download",
+    "allow-remove-from-library",
     "allow-resume-download",
     "allow-reveal-in-finder",
     "allow-save-url-history",
