@@ -217,6 +217,7 @@
     "remove_from_list": "목록에서 제거",
     "move_to_trash": "휴지통으로 이동",
     "delete_permanently": "완전히 삭제",
+    "delete_permanently_confirm": "파일 {count}개를 완전히 삭제합니다. 휴지통으로 이동하지 않으며 복구할 수 없습니다.",
     "confirm_hint": "\"목록에서 제거\"는 파일을 남깁니다. 나머지 두 개는 파일도 삭제합니다."
   },
   "settings": {
