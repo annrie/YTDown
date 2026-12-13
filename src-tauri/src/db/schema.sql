@@ -131,6 +131,13 @@ CREATE TABLE IF NOT EXISTS schedules (
   created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ライブラリから「リストだけ外した」ファイルのパス。
+-- ファイルは保存先に残るので、スケジュールの取り込み処理が拾い直さないように覚えておく。
+CREATE TABLE IF NOT EXISTS library_ignored_paths (
+  file_path  TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS download_history (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   url          TEXT NOT NULL,

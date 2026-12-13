@@ -213,7 +213,11 @@
   "selection_bar": {
     "selected": "{count} sélectionné(s)",
     "delete": "Supprimer",
-    "cancel": "Désélectionner"
+    "cancel": "Désélectionner",
+    "remove_from_list": "Retirer de la liste",
+    "move_to_trash": "Mettre à la corbeille",
+    "delete_permanently": "Supprimer définitivement",
+    "confirm_hint": "« Retirer de la liste » conserve les fichiers. Les deux autres suppriment aussi les fichiers."
   },
   "settings": {
     "title": "Paramètres",

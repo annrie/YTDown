@@ -1066,7 +1066,10 @@ pub async fn run_download_internal(
     }
 
     // Build args (no progress/newline flags — just run to completion)
-    let mut args: Vec<String> = Vec::new();
+    // --no-mtime: 利用者の yt-dlp 設定に --mtime があっても、ファイルの日時を公開日に戻さない。
+    // macOS では更新日時を古くすると作成日時も戻り、ライブラリの取り込み判定（library.rs の
+    // is_born_after_schedule）が、このスケジュールのダウンロードを古いファイルと取り違える。
+    let mut args: Vec<String> = vec!["--no-mtime".to_string()];
 
     // Format selection
     if let Some(ref custom) = options.custom_format {

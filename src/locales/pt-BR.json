@@ -213,7 +213,11 @@
   "selection_bar": {
     "selected": "{count} selecionado(s)",
     "delete": "Excluir",
-    "cancel": "Desselecionar"
+    "cancel": "Desselecionar",
+    "remove_from_list": "Remover da lista",
+    "move_to_trash": "Mover para a Lixeira",
+    "delete_permanently": "Excluir permanentemente",
+    "confirm_hint": "\"Remover da lista\" mantém os arquivos. As outras duas opções também excluem os arquivos."
   },
   "settings": {
     "title": "Configurações",

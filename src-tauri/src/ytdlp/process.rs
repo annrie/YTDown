@@ -268,6 +268,9 @@ pub async fn start_download(
         "--newline".to_string(),
         "--progress".to_string(),
         "--no-playlist".to_string(),
+        // 利用者の yt-dlp 設定に --mtime があっても、ファイルの日時を公開日に戻さない
+        // （macOS では作成日時も戻り、library.rs の取り込み判定を狂わせる）
+        "--no-mtime".to_string(),
         "--print".to_string(),
         "before_dl:YTDOWN_TITLE:%(title)s".to_string(),
     ];
