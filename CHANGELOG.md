@@ -1,6 +1,21 @@
 # Changelog
 
 
+## v0.6.13
+
+[compare changes](https://github.com/annrie/YTDown/compare/v0.6.12...v0.6.13)
+
+### 🐛 バグ修正
+
+- **deps:** Bump cookie to 0.18.4 (GHSA-8wcq-xq25-7fhm) ([5e513c1](https://github.com/annrie/YTDown/commit/5e513c1))
+- **library:** Add "remove from list" and stop importing unrelated files ([c2bb2ef](https://github.com/annrie/YTDown/commit/c2bb2ef))
+- **library:** Grant the remove_from_library command permission ([181d1e7](https://github.com/annrie/YTDown/commit/181d1e7))
+- **library:** Show all selection actions at once and confirm permanent delete ([02142cd](https://github.com/annrie/YTDown/commit/02142cd))
+
+### ❤️ Contributors
+
+- Annrie ([@annrie](https://github.com/annrie))
+
 ## v0.6.12
 
 [compare changes](https://github.com/annrie/YTDown/compare/v0.6.11...v0.6.12)
