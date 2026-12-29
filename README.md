@@ -37,7 +37,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/main.png" alt="YTDown settings screen" width="760" />
+  <img src="docs/images/main.png" alt="YTDown download dialog showing the thumbnail, title, and subtitle languages of a video" width="760" /><br/>
+  <sub>Video shown / 表示中の動画: <a href="https://peach.blender.org/">Big Buck Bunny</a> © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></sub>
 </p>
 
 ---
