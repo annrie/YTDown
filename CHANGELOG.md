@@ -1,6 +1,30 @@
 # Changelog
 
 
+## v0.6.14
+
+[compare changes](https://github.com/annrie/YTDown/compare/v0.6.13...v0.6.14)
+
+### 🐛 バグ修正
+
+- **download:** 🐛 保存した動画の場所を正しく記録する / Record where the video was actually saved ([a2de4e8](https://github.com/annrie/YTDown/commit/a2de4e8))
+
+### 📖 ドキュメント
+
+- **readme:** 📖 入れ方と初回の起動の案内を直す / Fix installation and first-launch instructions ([e598702](https://github.com/annrie/YTDown/commit/e598702))
+- **readme:** 📖 必要なものに ffmpeg を追加 / Add ffmpeg to the requirements ([3c5c3e2](https://github.com/annrie/YTDown/commit/3c5c3e2))
+- **readme:** 📸 先頭の画像をダウンロードの画面に差し替え / Replace the main screenshot with the download dialog ([028320f](https://github.com/annrie/YTDown/commit/028320f))
+- **download:** Write the new code comments in English ([6695bd0](https://github.com/annrie/YTDown/commit/6695bd0))
+
+### 📦 ビルド
+
+- **deps:** Bump semver to 7.8.6 to clear a ReDoS advisory ([6185e74](https://github.com/annrie/YTDown/commit/6185e74))
+
+### ❤️ Contributors
+
+- Annrie ([@annrie](https://github.com/annrie))
+- Claude <noreply@anthropic.com>
+
 ## v0.6.13
 
 [compare changes](https://github.com/annrie/YTDown/compare/v0.6.12...v0.6.13)
