@@ -70,14 +70,25 @@ pub fn insert_completed_download(
 }
 
 pub fn has_download_for_file_path(conn: &Connection, file_path: &str) -> SqlResult<bool> {
-    let existing = conn
-        .query_row(
-            "SELECT 1 FROM downloads WHERE file_path = ?1 LIMIT 1",
-            params![file_path],
-            |row| row.get::<_, i64>(0),
-        )
-        .optional()?;
-    Ok(existing.is_some())
+    // 0 は使われない id なので、どの記録も除かない
+    is_file_used_by_other_downloads(conn, 0, file_path)
+}
+
+/// `id` 以外の記録が同じファイルを指しているか。
+/// 同じ動画をもう一度ダウンロードすると、同じファイルの記録が 2 件になる。
+pub fn is_file_used_by_other_downloads(
+    conn: &Connection,
+    id: i64,
+    file_path: &str,
+) -> SqlResult<bool> {
+    let mut select =
+        conn.prepare("SELECT 1 FROM downloads WHERE file_path = ?1 AND id <> ?2 LIMIT 1")?;
+    for variant in library_path_variants(file_path) {
+        if select.exists(params![variant, id])? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub fn is_library_path_ignored(conn: &Connection, file_path: &str) -> SqlResult<bool> {
@@ -97,13 +108,17 @@ pub fn is_library_path_ignored(conn: &Connection, file_path: &str) -> SqlResult<
 }
 
 /// パスの書き方の揺れ（`//`、シンボリックリンクなど）を吸収するため、
-/// 記録どおりのパスと、実在すれば正規化したパスの両方を返す。
+/// 記録どおりのパス、区切りの重なりをまとめたパス（yt-dlp が返す形）、
+/// 実在すればシンボリックリンクまで解いたパスを、重複を除いて返す。
 pub fn library_path_variants(path: &str) -> Vec<String> {
+    let collapsed: std::path::PathBuf = std::path::Path::new(path).components().collect();
     let mut variants = vec![path.to_string()];
-    if let Ok(canonical) = std::fs::canonicalize(path) {
-        let canonical = canonical.to_string_lossy().to_string();
-        if canonical != path {
-            variants.push(canonical);
+    for candidate in [Some(collapsed), std::fs::canonicalize(path).ok()] {
+        let Some(candidate) = candidate.map(|p| p.to_string_lossy().to_string()) else {
+            continue;
+        };
+        if !variants.contains(&candidate) {
+            variants.push(candidate);
         }
     }
     variants

@@ -53,6 +53,7 @@
   },
   "download_dialog": {
     "loading_info": "取得影片資訊中...",
+    "fetching": "取得中…",
     "manual_stream_title": "手動串流 URL",
     "manual_stream_url": "串流 URL",
     "manual_stream_url_placeholder": "例: https://example.com/master.m3u8",

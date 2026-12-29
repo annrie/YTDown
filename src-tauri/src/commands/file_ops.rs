@@ -204,9 +204,19 @@ pub async fn delete_file(
     download_id: Option<i64>,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
+    // ほかの記録も同じファイルを指しているなら、ファイルは残して記録だけを消す
+    let shared = match (&path, download_id) {
+        (Some(path), Some(id)) => {
+            let db = state.db.lock().await;
+            crate::db::queries::is_file_used_by_other_downloads(&db, id, path)
+                .map_err(|e| format!("DB error: {}", e))?
+        }
+        _ => false,
+    };
+
     // Delete the physical file if path is provided
     if let Some(ref path) = path {
-        if std::path::Path::new(path).exists() {
+        if !shared && std::path::Path::new(path).exists() {
             if to_trash {
                 move_to_trash(path)?;
             } else {

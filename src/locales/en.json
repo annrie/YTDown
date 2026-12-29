@@ -53,6 +53,7 @@
   },
   "download_dialog": {
     "loading_info": "Fetching video info...",
+    "fetching": "Fetching…",
     "manual_stream_title": "Manual stream URL",
     "manual_stream_url": "Stream URL",
     "manual_stream_url_placeholder": "e.g. https://example.com/master.m3u8",
