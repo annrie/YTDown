@@ -247,6 +247,28 @@ fn parse_playlist_json(stdout: &str) -> Vec<PlaylistItemInfo> {
     items
 }
 
+/// Marks the saved path in the output of `--print after_move`
+const PATH_PREFIX: &str = "YTDOWN_PATH:";
+
+/// Arguments shared by every download
+fn base_download_args() -> Vec<String> {
+    vec![
+        "--newline".to_string(),
+        "--progress".to_string(),
+        "--no-playlist".to_string(),
+        // Keep the download time even if the user's yt-dlp config sets --mtime. On macOS that
+        // also rewinds the creation time, which breaks the import check in library.rs
+        "--no-mtime".to_string(),
+        "--print".to_string(),
+        "before_dl:YTDOWN_TITLE:%(title)s".to_string(),
+        // --print implies --quiet, so "Destination:" and "[Merger]" lines never appear.
+        // Ask for the final path after merging, converting and moving. It is also printed
+        // when the download is skipped because the file already exists
+        "--print".to_string(),
+        format!("after_move:{PATH_PREFIX}%(filepath)s"),
+    ]
+}
+
 /// Start a download, emitting progress events
 /// async再帰（モニタタスク内からのCloudflare再試行）のための型消去ヘルパ
 fn start_download_boxed(
@@ -264,16 +286,7 @@ pub async fn start_download(
 ) -> Result<u32, String> {
     // Cloudflare検知時の自動再試行用（モニタタスクへ渡す）
     let retry_config = config.clone();
-    let mut args = vec![
-        "--newline".to_string(),
-        "--progress".to_string(),
-        "--no-playlist".to_string(),
-        // 利用者の yt-dlp 設定に --mtime があっても、ファイルの日時を公開日に戻さない
-        // （macOS では作成日時も戻り、library.rs の取り込み判定を狂わせる）
-        "--no-mtime".to_string(),
-        "--print".to_string(),
-        "before_dl:YTDOWN_TITLE:%(title)s".to_string(),
-    ];
+    let mut args = base_download_args();
 
     // Format selection
     if let Some(ref custom) = config.custom_format {
@@ -390,7 +403,6 @@ pub async fn start_download(
     let stdout = child.stdout.take().ok_or("Failed to capture stdout")?;
     let stderr = child.stderr.take().ok_or("Failed to capture stderr")?;
     let app_clone = app.clone();
-    let output_dir = config.output_dir.clone();
     let download_url = args.last().cloned().unwrap_or_default(); // URL is the last arg
 
     // Collect stderr file paths and error messages in shared containers
@@ -459,8 +471,9 @@ pub async fn start_download(
                 }
             }
 
-            // Detect file path from Destination/Merger lines
-            if let Some(path) = extract_file_path(&line) {
+            // Saved path from --print after_move (Destination/Merger lines only appear
+            // when the user's extra args turn quiet mode off)
+            if let Some(path) = parse_printed_path(&line).or_else(|| extract_file_path(&line)) {
                 if current_title.is_none() {
                     if let Some(filename) = std::path::Path::new(&path).file_stem() {
                         current_title = Some(filename.to_string_lossy().to_string());
@@ -556,7 +569,8 @@ pub async fn start_download(
                         );
                     }
 
-                    // Save file_path if detected and download succeeded
+                    // No path means nothing was saved, e.g. the video did not match a filter.
+                    // Guessing could record a file that belongs to a parallel download
                     if status.success() {
                         if let Some(ref path) = final_file_path {
                             recover_png_disguised_media(path);
@@ -568,20 +582,6 @@ pub async fn start_download(
                                 file_size,
                             );
                             ensure_local_thumbnail(&db, download_id, path);
-                        } else {
-                            // Fallback: try to find the file in output_dir
-                            if let Some(path) = find_latest_file(&output_dir) {
-                                recover_png_disguised_media(&path);
-                                let file_size =
-                                    std::fs::metadata(&path).ok().map(|m| m.len() as i64);
-                                let _ = crate::db::queries::update_download_file_path(
-                                    &db,
-                                    download_id,
-                                    &path,
-                                    file_size,
-                                );
-                                ensure_local_thumbnail(&db, download_id, &path);
-                            }
                         }
                     }
 
@@ -712,19 +712,12 @@ fn extract_file_path(line: &str) -> Option<String> {
     None
 }
 
-/// Fallback: find the most recently modified file in the output directory
-fn find_latest_file(dir: &str) -> Option<String> {
-    let entries = std::fs::read_dir(dir).ok()?;
-    entries
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().is_file())
-        .filter(|e| {
-            // Skip partial download files
-            let name = e.file_name().to_string_lossy().to_string();
-            !name.ends_with(".part") && !name.ends_with(".ytdl")
-        })
-        .max_by_key(|e| e.metadata().ok().and_then(|m| m.modified().ok()))
-        .map(|e| e.path().to_string_lossy().to_string())
+/// Read the saved path that yt-dlp prints at `after_move`
+fn parse_printed_path(line: &str) -> Option<String> {
+    let path = line
+        .strip_prefix(PATH_PREFIX)?
+        .trim_end_matches(['\r', '\n']);
+    (!path.is_empty() && path != "NA").then(|| path.to_string())
 }
 
 /// Convert raw yt-dlp error output into a user-friendly Japanese message
@@ -812,5 +805,31 @@ fn build_format_string(format: &str, quality: &str) -> String {
                 format!("bestvideo[height<={}]+bestaudio/best", height)
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // `--print` implies --quiet, so "[download] Destination:" and "[Merger]" lines never appear.
+    // Without after_move the saved path never reaches the app.
+    #[test]
+    fn asks_ytdlp_to_print_the_saved_path() {
+        let args = base_download_args();
+        assert!(args
+            .windows(2)
+            .any(|w| w[0] == "--print" && w[1] == "after_move:YTDOWN_PATH:%(filepath)s"));
+    }
+
+    #[test]
+    fn reads_the_printed_path() {
+        assert_eq!(
+            parse_printed_path("YTDOWN_PATH:/Users/me/Movies/チャンネル 名/動画: その1.mp4"),
+            Some("/Users/me/Movies/チャンネル 名/動画: その1.mp4".to_string())
+        );
+        assert_eq!(parse_printed_path("YTDOWN_PATH:NA"), None);
+        assert_eq!(parse_printed_path("YTDOWN_PATH:"), None);
+        assert_eq!(parse_printed_path("YTDOWN_TITLE:sample"), None);
     }
 }

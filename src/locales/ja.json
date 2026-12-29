@@ -53,6 +53,7 @@
   },
   "download_dialog": {
     "loading_info": "動画情報を取得中...",
+    "fetching": "取得中…",
     "manual_stream_title": "手動ストリームURL",
     "manual_stream_url": "ストリームURL",
     "manual_stream_url_placeholder": "例: https://example.com/master.m3u8",

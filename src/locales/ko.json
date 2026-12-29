@@ -53,6 +53,7 @@
   },
   "download_dialog": {
     "loading_info": "동영상 정보 가져오는 중...",
+    "fetching": "가져오는 중…",
     "manual_stream_title": "수동 스트림 URL",
     "manual_stream_url": "스트림 URL",
     "manual_stream_url_placeholder": "예: https://example.com/master.m3u8",

@@ -384,6 +384,62 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+    fn add_download(conn: &rusqlite::Connection, path: &str) -> i64 {
+        let at = "2026-01-01T00:00:00Z";
+        queries::insert_completed_download(
+            conn, "u", None, None, None, None, None, None, None, None, None, path, None, at, at,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn does_not_import_a_file_already_recorded_with_another_spelling() {
+        let root = temp_dir("spelling");
+        let file = root.join("Channel").join("video.mp4");
+        touch(&file);
+
+        let conn = open_db();
+        // yt-dlp collapses `//` in the path it reports, but the schedule keeps it as configured
+        add_download(&conn, &file.to_string_lossy());
+        let output_dir = root
+            .to_string_lossy()
+            .replace("ytdown-library", "/ytdown-library");
+        assert!(output_dir.contains("//"));
+        add_schedule(&conn, Path::new(&output_dir), "2000-01-01 00:00:00");
+
+        reconcile_missing_schedule_downloads(&conn).unwrap();
+        assert_eq!(
+            library_paths(&conn),
+            vec![file.to_string_lossy().to_string()]
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    // Downloading the same video again leaves two records pointing to one file
+    #[test]
+    fn knows_when_another_record_uses_the_same_file() {
+        let conn = open_db();
+        let first = add_download(&conn, "/v/Channel/video.mp4");
+        assert!(
+            !queries::is_file_used_by_other_downloads(&conn, first, "/v/Channel/video.mp4")
+                .unwrap()
+        );
+
+        let second = add_download(&conn, "/v/Channel/video.mp4");
+        add_download(&conn, "/v/Channel/other.mp4");
+        assert!(
+            queries::is_file_used_by_other_downloads(&conn, first, "/v/Channel/video.mp4").unwrap()
+        );
+        assert!(
+            queries::is_file_used_by_other_downloads(&conn, second, "/v//Channel/video.mp4")
+                .unwrap()
+        );
+        assert!(
+            !queries::is_file_used_by_other_downloads(&conn, second, "/v/Channel/none.mp4")
+                .unwrap()
+        );
+    }
+
     #[test]
     fn does_not_remove_downloads_that_are_still_running() {
         let conn = open_db();

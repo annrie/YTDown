@@ -53,6 +53,7 @@
   },
   "download_dialog": {
     "loading_info": "Récupération des infos...",
+    "fetching": "Récupération…",
     "manual_stream_title": "URL de flux manuelle",
     "manual_stream_url": "URL de flux",
     "manual_stream_url_placeholder": "ex: https://example.com/master.m3u8",

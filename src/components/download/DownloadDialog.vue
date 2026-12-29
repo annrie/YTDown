@@ -193,6 +193,8 @@ const streamReferer = ref('')
 const manualStreamOpen = ref(false)
 const customTitle = ref('')
 const hasManualStreamUrl = computed(() => streamUrl.value.trim() !== '')
+// Fetching takes about 10 seconds. Show on the button itself why it cannot be pressed
+const isFetchingInfo = computed(() => loading.value && !hasManualStreamUrl.value)
 
 function isDirectMediaUrl(url: string): boolean {
   try {
@@ -517,7 +519,7 @@ function handleStart() {
         </div>
 
         <!-- Loading state -->
-        <div v-if="loading && !hasManualStreamUrl" class="p-8 text-center text-neutral-500">
+        <div v-if="isFetchingInfo" class="p-8 text-center text-neutral-500">
           {{ t('download_dialog.loading_info') }}
         </div>
 
@@ -835,10 +837,10 @@ function handleStart() {
           <button @click="emit('close')" class="px-4 py-1.5 rounded-md text-sm bg-neutral-100 dark:bg-neutral-700">
             {{ t('common.cancel') }}
           </button>
-          <button v-if="!showScheduleMode" @click="handleStart"
-                  :disabled="(!hasManualStreamUrl && (loading || !!error)) || needsPlaylistConfirmation || (playlistMode === 'all' && downloadsStore.playlistFetching)"
+          <button v-if="!showScheduleMode" data-testid="start-download" @click="handleStart"
+                  :disabled="isFetchingInfo || (!hasManualStreamUrl && !!error) || needsPlaylistConfirmation || (playlistMode === 'all' && downloadsStore.playlistFetching)"
                   class="px-4 py-1.5 rounded-md text-sm bg-[var(--color-accent)] text-white disabled:opacity-50">
-            {{ t('download_dialog.start') }}
+            {{ isFetchingInfo ? t('download_dialog.fetching') : t('download_dialog.start') }}
           </button>
           <button v-else @click="handleScheduleRegister"
                   :disabled="!isScheduleValid"
