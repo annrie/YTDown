@@ -25,7 +25,7 @@ const defaultPreset = {
 async function openDialog(fetchFormats: () => Promise<unknown>) {
   invokeMock.mockImplementation((cmd: string) => {
     if (cmd === 'fetch_formats') return fetchFormats()
-    // 空の一覧を返すと、ストアが既定のプリセットを作っては読み直す動きを繰り返す
+    // With an empty list the store keeps creating the default preset and reloading
     if (cmd === 'list_presets') return Promise.resolve([defaultPreset])
     return Promise.resolve(null)
   })

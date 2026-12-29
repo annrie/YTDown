@@ -204,7 +204,7 @@ pub async fn delete_file(
     download_id: Option<i64>,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
-    // ほかの記録も同じファイルを指しているなら、ファイルは残して記録だけを消す
+    // Keep the file and delete only the record while another record still points to it
     let shared = match (&path, download_id) {
         (Some(path), Some(id)) => {
             let db = state.db.lock().await;

@@ -247,23 +247,23 @@ fn parse_playlist_json(stdout: &str) -> Vec<PlaylistItemInfo> {
     items
 }
 
-/// `--print after_move` で保存先を出させるときの目印
+/// Marks the saved path in the output of `--print after_move`
 const PATH_PREFIX: &str = "YTDOWN_PATH:";
 
-/// どのダウンロードにも付ける引数
+/// Arguments shared by every download
 fn base_download_args() -> Vec<String> {
     vec![
         "--newline".to_string(),
         "--progress".to_string(),
         "--no-playlist".to_string(),
-        // 利用者の yt-dlp 設定に --mtime があっても、ファイルの日時を公開日に戻さない
-        // （macOS では作成日時も戻り、library.rs の取り込み判定を狂わせる）
+        // Keep the download time even if the user's yt-dlp config sets --mtime. On macOS that
+        // also rewinds the creation time, which breaks the import check in library.rs
         "--no-mtime".to_string(),
         "--print".to_string(),
         "before_dl:YTDOWN_TITLE:%(title)s".to_string(),
-        // --print は --quiet を兼ねるので、"Destination:" や "[Merger]" の行は出ない。
-        // 結合・変換・移動が済んだあとの保存先を、ここで明示的に受け取る
-        // （すでに同じファイルがあってダウンロードを省いたときも出る）
+        // --print implies --quiet, so "Destination:" and "[Merger]" lines never appear.
+        // Ask for the final path after merging, converting and moving. It is also printed
+        // when the download is skipped because the file already exists
         "--print".to_string(),
         format!("after_move:{PATH_PREFIX}%(filepath)s"),
     ]
@@ -569,8 +569,8 @@ pub async fn start_download(
                         );
                     }
 
-                    // 保存先が届かないのは、条件に合わないなどで何も保存しなかったとき。
-                    // 推測で探すと、並行する別のダウンロードのファイルを記録しかねない
+                    // No path means nothing was saved, e.g. the video did not match a filter.
+                    // Guessing could record a file that belongs to a parallel download
                     if status.success() {
                         if let Some(ref path) = final_file_path {
                             recover_png_disguised_media(path);
@@ -712,7 +712,7 @@ fn extract_file_path(line: &str) -> Option<String> {
     None
 }
 
-/// yt-dlp が `after_move` で出した保存先を読む
+/// Read the saved path that yt-dlp prints at `after_move`
 fn parse_printed_path(line: &str) -> Option<String> {
     let path = line
         .strip_prefix(PATH_PREFIX)?
@@ -812,8 +812,8 @@ fn build_format_string(format: &str, quality: &str) -> String {
 mod tests {
     use super::*;
 
-    // `--print` は --quiet を兼ねるので、"[download] Destination:" や "[Merger]" の行は出ない。
-    // 保存先は after_move で明示的に出させないと、どこからも届かない。
+    // `--print` implies --quiet, so "[download] Destination:" and "[Merger]" lines never appear.
+    // Without after_move the saved path never reaches the app.
     #[test]
     fn asks_ytdlp_to_print_the_saved_path() {
         let args = base_download_args();

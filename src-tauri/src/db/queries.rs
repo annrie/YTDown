@@ -70,12 +70,12 @@ pub fn insert_completed_download(
 }
 
 pub fn has_download_for_file_path(conn: &Connection, file_path: &str) -> SqlResult<bool> {
-    // 0 は使われない id なので、どの記録も除かない
+    // No record has id 0, so nothing is excluded
     is_file_used_by_other_downloads(conn, 0, file_path)
 }
 
-/// `id` 以外の記録が同じファイルを指しているか。
-/// 同じ動画をもう一度ダウンロードすると、同じファイルの記録が 2 件になる。
+/// Whether a record other than `id` points to the same file.
+/// Downloading the same video again leaves two records for one file.
 pub fn is_file_used_by_other_downloads(
     conn: &Connection,
     id: i64,
@@ -107,9 +107,9 @@ pub fn is_library_path_ignored(conn: &Connection, file_path: &str) -> SqlResult<
     Ok(false)
 }
 
-/// パスの書き方の揺れ（`//`、シンボリックリンクなど）を吸収するため、
-/// 記録どおりのパス、区切りの重なりをまとめたパス（yt-dlp が返す形）、
-/// 実在すればシンボリックリンクまで解いたパスを、重複を除いて返す。
+/// The same file can be spelled differently (`//`, symlinks). Returns, without duplicates,
+/// the path as recorded, the path with repeated separators collapsed (as yt-dlp reports it),
+/// and the symlink-resolved path if the file exists.
 pub fn library_path_variants(path: &str) -> Vec<String> {
     let collapsed: std::path::PathBuf = std::path::Path::new(path).components().collect();
     let mut variants = vec![path.to_string()];

@@ -193,7 +193,7 @@ const streamReferer = ref('')
 const manualStreamOpen = ref(false)
 const customTitle = ref('')
 const hasManualStreamUrl = computed(() => streamUrl.value.trim() !== '')
-// 情報の取得には10秒ほどかかる。開始ボタンが押せない理由をボタン自身に出す
+// Fetching takes about 10 seconds. Show on the button itself why it cannot be pressed
 const isFetchingInfo = computed(() => loading.value && !hasManualStreamUrl.value)
 
 function isDirectMediaUrl(url: string): boolean {

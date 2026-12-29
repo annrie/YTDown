@@ -399,7 +399,7 @@ mod tests {
         touch(&file);
 
         let conn = open_db();
-        // yt-dlp は `//` をまとめたパスを返すが、スケジュールの保存先は設定どおりに残る
+        // yt-dlp collapses `//` in the path it reports, but the schedule keeps it as configured
         add_download(&conn, &file.to_string_lossy());
         let output_dir = root
             .to_string_lossy()
@@ -415,7 +415,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    // 同じ動画をもう一度ダウンロードすると、同じファイルを指す記録が 2 件になる
+    // Downloading the same video again leaves two records pointing to one file
     #[test]
     fn knows_when_another_record_uses_the_same_file() {
         let conn = open_db();
