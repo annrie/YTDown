@@ -117,7 +117,7 @@ Click the **globe icon** ( <img src="https://api.iconify.design/mdi/web.svg?colo
 | Reveal in file manager | ✅ | ✅ | ✅ |
 
 > [!IMPORTANT]
-> Current real-device testing has only been performed on macOS Intel. Windows, Linux, and macOS Apple Silicon (arm64) builds are provided on a best-effort basis and have not been validated on physical machines yet.
+> Current real-device testing has only been performed on macOS Intel. Windows, Linux, and macOS Apple Silicon (arm64) have not been validated on physical machines yet. The releases only include the macOS app; on Windows and Linux, you need to build it from source.
 
 ## Installation
 
@@ -131,14 +131,18 @@ Click the **globe icon** ( <img src="https://api.iconify.design/mdi/web.svg?colo
 
 ### Download
 
-Download the latest release from the [Releases](../../releases) page.
+1. Download the `.dmg` file from the [latest release](https://github.com/annrie/YTDown/releases/latest) (Intel and Apple Silicon).
+2. Open it and drag YTDown into your Applications folder.
+3. Follow "First launch" below to open it.
 
-| Platform | File |
-|----------|------|
-| macOS (Universal) | `YTDown_x.x.x_universal.dmg` |
-| Windows (64-bit) | `YTDown_x.x.x_x64-setup.exe` |
-| Linux (Debian/Ubuntu) | `YTDown_x.x.x_amd64.deb` |
-| Linux (AppImage) | `YTDown_x.x.x_amd64.AppImage` |
+The releases only include the macOS app. On Windows and Linux, see [Build from Source](#build-from-source).
+
+### First launch
+
+YTDown is not notarized by Apple, so macOS blocks it the first time you open it. Close the warning, then follow the steps below. After that, it opens normally.
+
+- **macOS 15 or later:** Open System Settings > Privacy & Security, scroll down to Security, and click "Open Anyway". Click "Open Anyway" again in the confirmation window, then enter your login password. The button in System Settings is available for about an hour after you try to open the app.
+- **macOS 14 or earlier:** Right-click the app and choose "Open".
 
 ## Build from Source
 
@@ -270,7 +274,7 @@ URL 入力欄の横にある **地球アイコン**（ <img src="https://api.ico
 | ファイルマネージャで表示 | ✅ | ✅ | ✅ |
 
 > [!IMPORTANT]
-> 現時点で実機確認を行っているのは macOS Intel 版のみです。Windows、Linux、macOS Apple Silicon（arm64）向けビルドは提供できますが、まだ実機での検証はしていません。
+> 現時点で実機確認を行っているのは macOS Intel 版のみです。Windows、Linux、macOS Apple Silicon（arm64）では、まだ実機での検証をしていません。配布しているのは macOS 版だけで、Windows と Linux ではソースからのビルドが必要です。
 
 ### インストール
 
@@ -282,7 +286,20 @@ URL 入力欄の横にある **地球アイコン**（ <img src="https://api.ico
   - Linux: `sudo apt install yt-dlp` または [yt-dlp リリースページ](https://github.com/yt-dlp/yt-dlp/releases)からダウンロード
   - Homebrew 以外（pyenv / pipx / pip）の yt-dlp を使う場合は、**設定 → 詳細設定 → yt-dlp パス** にフルパスを入力してください（`~/` 展開可）。`auto` のままなら自動検出です。
 
-[Releases](../../releases) ページから最新版をダウンロードしてください。
+#### ダウンロード
+
+1. [最新版のページ](https://github.com/annrie/YTDown/releases/latest)から、`.dmg` のファイルをダウンロードします（Intel / Apple Silicon 共通）。
+2. 開いて、YTDown を「アプリケーション」フォルダに入れます。
+3. 下の「初回の起動」のとおりに開きます。
+
+配布しているのは macOS 版だけです。Windows と Linux では、[ソースからビルド](#ソースからビルド)してください。
+
+#### 初回の起動
+
+YTDown は Apple の公証を受けていないため、最初に開くと macOS に止められます。警告を閉じてから、次のとおりに開いてください。2 回目からは普通に開けます。
+
+- **macOS 15 以降:** 「システム設定」→「プライバシーとセキュリティ」を開き、下のほうの「セキュリティ」で「このまま開く」を押します。確認の画面でもう一度「このまま開く」を押し、ログインパスワードを入力します。設定にボタンが出るのは、アプリを開こうとしてから約 1 時間です。
+- **macOS 14 以前:** アプリを右クリックして「開く」を選びます。
 
 ### ソースからビルド
 
